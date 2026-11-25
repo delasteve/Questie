@@ -2,6 +2,9 @@
 ---@class ZoneSort
 local ZoneSort = QuestieLoader:CreateModule("ZoneSort")
 
+---@type TrackerLazyMode
+local TrackerLazyMode = QuestieLoader:ImportModule("TrackerLazyMode")
+
 ---A tracker header and the quests listed under it.
 ---@class QuestGroup
 ---@field name string Header text, which is also the name TrackerCollapse knows the group by.
@@ -11,6 +14,8 @@ local ZoneSort = QuestieLoader:CreateModule("ZoneSort")
 ---@field order fun(groups: QuestGroup[], questDetails: table<QuestId, QuestSortDetails>) Sorts the groups in place.
 ---@field usesPlayerPosition boolean? The sort reads `distance`, which is only set for these sorts.
 ---@field usesShownState boolean? The sort reads `isShown`, which is only set for these sorts.
+---@field usesRelevance boolean? The sort is the lazy mode, which sets `tier` and `isCollapsed` before the groups are ordered.
+---@field listsOpenQuestsFirst boolean? Inside a group, quests that show their objectives come before the collapsed ones.
 
 ---A group is as near as its nearest quest that the tracker shows, so a hidden quest cannot move a header.
 ---@param groups QuestGroup[]
@@ -92,6 +97,17 @@ local sorts = {
         },
     },
 }
+
+-- The lazy mode has one order: the nearest groups first.
+local lazySort = {
+    order = function(groups)
+        TrackerLazyMode.OrderGroups(groups)
+    end,
+    usesShownState = true,
+    usesRelevance = true,
+    listsOpenQuestsFirst = true,
+}
+sorts.lazy = {forward = lazySort, reversed = lazySort}
 
 ---@param sortName string Value of the trackerZoneSort setting.
 ---@param reversed boolean? Value of the trackerZoneSortReversed setting.

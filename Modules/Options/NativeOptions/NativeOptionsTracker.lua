@@ -359,7 +359,7 @@ function QuestieOptionsEngine.tabs.tracker:Initialize()
                                 width = "half",
                                 newline = true,
                                 options = _GetZoneSortOptions,
-                                sortOrder = {"none", "alphabetical", "proximity"},
+                                sortOrder = {"none", "alphabetical", "proximity", "lazy"},
                                 enabled = function() return Questie.db.profile.trackerEnabled end,
                                 get = function() return Questie.db.profile.trackerZoneSort end,
                                 set = function(key)
@@ -373,8 +373,11 @@ function QuestieOptionsEngine.tabs.tracker:Initialize()
                                 title = "Reverse Zone Sorting",
                                 tooltip = "If checked, the zones are listed in the opposite order.",
                                 width = "half",
-                                -- Without a zone sort there is one header and nothing to reverse
-                                enabled = function() return Questie.db.profile.trackerEnabled and Questie.db.profile.trackerZoneSort ~= "none" end,
+                                -- Without a zone sort there is one header and nothing to reverse, and the lazy mode has one order
+                                enabled = function()
+                                    local zoneSort = Questie.db.profile.trackerZoneSort
+                                    return Questie.db.profile.trackerEnabled and zoneSort ~= "none" and zoneSort ~= "lazy"
+                                end,
                                 get = function() return Questie.db.profile.trackerZoneSortReversed end,
                                 set = function(_, value)
                                     Questie.db.profile.trackerZoneSortReversed = value
@@ -1122,6 +1125,7 @@ _GetZoneSortOptions = function()
         ["none"] = l10n("None"),
         ["alphabetical"] = l10n("By Name"),
         ["proximity"] = l10n("By Proximity"),
+        ["lazy"] = l10n("Lazy"),
     }
 end
 

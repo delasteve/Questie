@@ -36,6 +36,8 @@ local TrackerRecipes = QuestieLoader:ImportModule("TrackerRecipes")
 local TrackerUtils = QuestieLoader:ImportModule("TrackerUtils")
 ---@type TrackerSuperTrack
 local TrackerSuperTrack = QuestieLoader:ImportModule("TrackerSuperTrack")
+---@type TrackerLazyMode
+local TrackerLazyMode = QuestieLoader:ImportModule("TrackerLazyMode")
 ---@type QuestieReputation
 local QuestieReputation = QuestieLoader:ImportModule("QuestieReputation")
 ---@type QuestieNameplate
@@ -115,6 +117,16 @@ function EventHandler:RegisterLateEvents()
         -- Re-run it on resurrection so the tracker restores if the player released/left the
         -- instance while dead and only became alive again after already leaving it.
         QuestieTracker.HandleZoneChanged()
+        -- The lazy mode keeps the zone of death while the player is dead.
+        TrackerLazyMode.UpdatePlayerZone()
+    end)
+    Questie:RegisterEvent("PLAYER_UNGHOST", function()
+        TrackerLazyMode.UpdatePlayerZone()
+    end)
+    -- The lazy mode ignores the zones crossed on a flight, so it needs the landing. The event also fires after
+    -- stuns and fears, where the zone is unchanged and nothing happens.
+    Questie:RegisterEvent("PLAYER_CONTROL_GAINED", function()
+        TrackerLazyMode.UpdatePlayerZone()
     end)
 
     -- Events to update a players professions and reputations
@@ -221,6 +233,7 @@ function EventHandler:RegisterLateEvents()
     Questie:RegisterEvent("ZONE_CHANGED_NEW_AREA", function()
         Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] ZONE_CHANGED_NEW_AREA")
         QuestieTracker.HandleZoneChanged()
+        TrackerLazyMode.UpdatePlayerZone()
     end)
 
     -- Pet Battle Events (MoP onwards)

@@ -22,6 +22,8 @@ local AchievementTracking = QuestieLoader:ImportModule("AchievementTracking")
 local TrackerData = QuestieLoader:ImportModule("TrackerData")
 ---@type TrackerCollapse
 local TrackerCollapse = QuestieLoader:ImportModule("TrackerCollapse")
+---@type TrackerLazyMode
+local TrackerLazyMode = QuestieLoader:ImportModule("TrackerLazyMode")
 ---@type TrackerQuestTimers
 local TrackerQuestTimers = QuestieLoader:ImportModule("TrackerQuestTimers")
 ---@type TrackerRecipes
@@ -837,6 +839,9 @@ function TrackerUtils:GetSortedQuestIds()
     end
     if zoneSort and zoneSort.usesShownState then
         _AddShownState(questDetails)
+    end
+    if zoneSort and zoneSort.usesRelevance then
+        TrackerLazyMode.Evaluate(questDetails)
     end
 
     -- Follow the player only while a sort depends on their position
