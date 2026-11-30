@@ -3044,6 +3044,7 @@ globals = {
     -----------------------------------------------------> busted unit testing
     "describe",
     "it",
+    "pending",
     "before_each",
     "after_each",
     "setup",
