@@ -240,8 +240,8 @@ local function _DrawQuest(quest, zoneName)
     return true
 end
 
----Draws the header of a group and, unless it is collapsed, its quests. Quests behind the bar follow a line that
----counts them, and are drawn only while the player has the bar open.
+---Draws the header of a group and, unless it is collapsed, its quests. A group with quests behind its bar ends with the
+---bar, a line with a dot for each of them; they are drawn above it while the player has the bar open.
 ---@param group QuestGroup
 ---@param questDetails table<QuestId, QuestSortDetails>
 ---@return boolean drawn False when the line or item button pool ran out, so nothing more fits.
@@ -262,14 +262,8 @@ local function _DrawGroup(group, questDetails)
     if #group.questIdsBehindBar == 0 then
         return true
     end
+    -- The bar stays the group's last line, so an open group reads as one list and the bar is where it was closed
     local isBarOpen = TrackerCollapse.IsBarOpen(group.name)
-    local questColors = {}
-    for i, questId in ipairs(group.questIdsBehindBar) do
-        questColors[i] = TrackerData.GetQuestColor(questDetails[questId].quest)
-    end
-    if not LineBuilder.AddBar({key = group.name, questColors = questColors, isOpen = isBarOpen}) then
-        return false
-    end
     if isBarOpen then
         for _, questId in ipairs(group.questIdsBehindBar) do
             if not _DrawQuest(questDetails[questId].quest, group.name) then
@@ -277,7 +271,11 @@ local function _DrawGroup(group, questDetails)
             end
         end
     end
-    return true
+    local questColors = {}
+    for i, questId in ipairs(group.questIdsBehindBar) do
+        questColors[i] = TrackerData.GetQuestColor(questDetails[questId].quest)
+    end
+    return LineBuilder.AddBar({key = group.name, questColors = questColors, isOpen = isBarOpen}) ~= nil
 end
 
 ---@param groups QuestGroup[] The quests the tracker shows, in tracker order.
