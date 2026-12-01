@@ -359,7 +359,7 @@ function QuestieOptionsEngine.tabs.tracker:Initialize()
                                 width = "half",
                                 newline = true,
                                 options = _GetZoneSortOptions,
-                                sortOrder = {"none", "alphabetical", "proximity", "lazy", "lazyNearOnly", "lazyScore"},
+                                sortOrder = {"none", "alphabetical", "proximity", "lazy", "lazyNearOnly", "lazyScore", "lazyScoreOpen"},
                                 enabled = function() return Questie.db.profile.trackerEnabled end,
                                 get = function() return Questie.db.profile.trackerZoneSort end,
                                 set = function(key)
@@ -1128,6 +1128,7 @@ _GetZoneSortOptions = function()
         ["lazy"] = l10n("Lazy"),
         ["lazyNearOnly"] = l10n("Lazy (Near Only)"),
         ["lazyScore"] = l10n("Lazy (Score)"),
+        ["lazyScoreOpen"] = l10n("Lazy (Score, No Collapse)"),
     }
 end
 
