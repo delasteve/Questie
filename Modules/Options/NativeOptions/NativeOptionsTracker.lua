@@ -392,7 +392,7 @@ function QuestieOptionsEngine.tabs.tracker:Initialize()
                                 width = "half",
                                 newline = true,
                                 options = _GetQuestSortOptions,
-                                sortOrder = {"level", "complete", "proximity"},
+                                sortOrder = {"level", "complete", "proximity", "proximitySteady"},
                                 enabled = function() return Questie.db.profile.trackerEnabled end,
                                 get = function() return Questie.db.profile.trackerQuestSort end,
                                 set = function(key)
@@ -1137,6 +1137,7 @@ _GetQuestSortOptions = function()
         ["level"] = l10n("By Level"),
         ["complete"] = l10n("By %% Complete"),
         ["proximity"] = l10n("By Proximity"),
+        ["proximitySteady"] = l10n("By Proximity (Steady)"),
     }
 end
 

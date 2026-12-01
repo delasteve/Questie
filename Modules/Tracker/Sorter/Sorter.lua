@@ -54,6 +54,9 @@ function Sorter.Sort(questDetails, questSort, zoneSort)
     end
 
     if questSort then
+        if questSort.prepare then
+            questSort.prepare(questDetails)
+        end
         local listsOpenQuestsFirst = zoneSort and zoneSort.listsOpenQuestsFirst
         local function _CompareQuestIds(questIdA, questIdB)
             local detailsA, detailsB = questDetails[questIdA], questDetails[questIdB]

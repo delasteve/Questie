@@ -175,8 +175,8 @@ describe("native tracker options", function()
             end
             assert.is_nil(ZoneSort.Get("none", false))
 
-            assert.are.same({"level", "complete", "proximity"}, items.questSort.sortOrder)
-            assert.are.equal(3, _CountKeys(items.questSort.options()))
+            assert.are.same({"level", "complete", "proximity", "proximitySteady"}, items.questSort.sortOrder)
+            assert.are.equal(4, _CountKeys(items.questSort.options()))
             for _, sortName in ipairs(items.questSort.sortOrder) do
                 assert.is_string(items.questSort.options()[sortName])
                 assert.is_table(QuestSort.Get(sortName, false))
