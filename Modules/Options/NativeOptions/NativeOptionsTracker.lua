@@ -359,7 +359,7 @@ function QuestieOptionsEngine.tabs.tracker:Initialize()
                                 width = "half",
                                 newline = true,
                                 options = _GetZoneSortOptions,
-                                sortOrder = {"none", "alphabetical", "proximity", "lazy"},
+                                sortOrder = {"none", "alphabetical", "proximity", "lazy", "lazyNearOnly", "lazyScore"},
                                 enabled = function() return Questie.db.profile.trackerEnabled end,
                                 get = function() return Questie.db.profile.trackerZoneSort end,
                                 set = function(key)
@@ -376,7 +376,7 @@ function QuestieOptionsEngine.tabs.tracker:Initialize()
                                 -- Without a zone sort there is one header and nothing to reverse, and the lazy mode has one order
                                 enabled = function()
                                     local zoneSort = Questie.db.profile.trackerZoneSort
-                                    return Questie.db.profile.trackerEnabled and zoneSort ~= "none" and zoneSort ~= "lazy"
+                                    return Questie.db.profile.trackerEnabled and zoneSort ~= "none" and (not zoneSort:find("^lazy"))
                                 end,
                                 get = function() return Questie.db.profile.trackerZoneSortReversed end,
                                 set = function(_, value)
@@ -1126,6 +1126,8 @@ _GetZoneSortOptions = function()
         ["alphabetical"] = l10n("By Name"),
         ["proximity"] = l10n("By Proximity"),
         ["lazy"] = l10n("Lazy"),
+        ["lazyNearOnly"] = l10n("Lazy (Near Only)"),
+        ["lazyScore"] = l10n("Lazy (Score)"),
     }
 end
 

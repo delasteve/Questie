@@ -107,7 +107,10 @@ local lazySort = {
     usesRelevance = true,
     listsOpenQuestsFirst = true,
 }
+-- The lazy variants share the order function; TrackerLazyMode reads which one is chosen.
 sorts.lazy = {forward = lazySort, reversed = lazySort}
+sorts.lazyNearOnly = {forward = lazySort, reversed = lazySort}
+sorts.lazyScore = {forward = lazySort, reversed = lazySort}
 
 ---@param sortName string Value of the trackerZoneSort setting.
 ---@param reversed boolean? Value of the trackerZoneSortReversed setting.

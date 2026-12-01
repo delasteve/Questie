@@ -1021,6 +1021,30 @@ local trackerOptionsLocales = {
         ["zhCN"] = "无", -- AI 🤖
         ["zhTW"] = "無", -- AI 🤖
     },
+    ["Lazy (Near Only)"] = {
+        ["enUS"] = true,
+        ["deDE"] = false,
+        ["esES"] = false,
+        ["esMX"] = false,
+        ["frFR"] = false,
+        ["koKR"] = false,
+        ["ptBR"] = false,
+        ["ruRU"] = false,
+        ["zhCN"] = false,
+        ["zhTW"] = false,
+    },
+    ["Lazy (Score)"] = {
+        ["enUS"] = true,
+        ["deDE"] = false,
+        ["esES"] = false,
+        ["esMX"] = false,
+        ["frFR"] = false,
+        ["koKR"] = false,
+        ["ptBR"] = false,
+        ["ruRU"] = false,
+        ["zhCN"] = false,
+        ["zhTW"] = false,
+    },
     ["Lazy"] = {
         ["enUS"] = true,
         ["deDE"] = false,
