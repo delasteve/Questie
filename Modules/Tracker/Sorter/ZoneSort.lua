@@ -9,24 +9,25 @@ local TrackerLazyMode = QuestieLoader:ImportModule("TrackerLazyMode")
 ---@class QuestGroup
 ---@field name string Header text, which is also the name TrackerCollapse knows the group by.
 ---@field questIds QuestId[]
+---@field questIdsBehindBar QuestId[] Listed after a bar that counts them, and shown only while the player opens it.
 
 ---@class ZoneSortDefinition
 ---@field order fun(groups: QuestGroup[], questDetails: table<QuestId, QuestSortDetails>) Sorts the groups in place.
 ---@field usesPlayerPosition boolean? The sort reads `distance`, which is only set for these sorts.
----@field usesShownState boolean? The sort reads `isShown`, which is only set for these sorts.
----@field usesRelevance boolean? The sort is the lazy mode, which sets `tier` and `isCollapsed` before the groups are ordered.
+---@field usesRelevance boolean? The sort is the lazy mode, which sets `tier`, `isCollapsed` and `isBehindBar` before the
+---groups are ordered.
 ---@field listsOpenQuestsFirst boolean? Inside a group, quests that show their objectives come before the collapsed ones.
 
----A group is as near as its nearest quest that the tracker shows, so a hidden quest cannot move a header.
+---A group is as near as its nearest quest. Groups only hold the quests the tracker shows, so a hidden quest cannot move a header.
 ---@param groups QuestGroup[]
 ---@param questDetails table<QuestId, QuestSortDetails>
----@return table<string, number> nearestDistances By group name. Groups without a shown quest at a known location have no entry.
+---@return table<string, number> nearestDistances By group name. Groups without a quest at a known location have no entry.
 local function _GetNearestDistances(groups, questDetails)
     local nearestDistances = {}
     for _, group in ipairs(groups) do
         for _, questId in ipairs(group.questIds) do
             local details = questDetails[questId]
-            if details.isShown and details.distance then
+            if details.distance then
                 nearestDistances[group.name] = math.min(nearestDistances[group.name] or math.huge, details.distance)
             end
         end
@@ -86,14 +87,12 @@ local sorts = {
                 _OrderByProximity(groups, questDetails, false)
             end,
             usesPlayerPosition = true,
-            usesShownState = true,
         },
         reversed = {
             order = function(groups, questDetails)
                 _OrderByProximity(groups, questDetails, true)
             end,
             usesPlayerPosition = true,
-            usesShownState = true,
         },
     },
 }
@@ -103,7 +102,6 @@ local lazySort = {
     order = function(groups)
         TrackerLazyMode.OrderGroups(groups)
     end,
-    usesShownState = true,
     usesRelevance = true,
     listsOpenQuestsFirst = true,
 }
@@ -112,6 +110,7 @@ sorts.lazy = {forward = lazySort, reversed = lazySort}
 sorts.lazyNearOnly = {forward = lazySort, reversed = lazySort}
 sorts.lazyScore = {forward = lazySort, reversed = lazySort}
 sorts.lazyScoreOpen = {forward = lazySort, reversed = lazySort}
+sorts.lazyScoreBar = {forward = lazySort, reversed = lazySort}
 
 ---@param sortName string Value of the trackerZoneSort setting.
 ---@param reversed boolean? Value of the trackerZoneSortReversed setting.

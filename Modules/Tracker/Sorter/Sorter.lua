@@ -16,9 +16,11 @@ local ZoneSort = QuestieLoader:ImportModule("ZoneSort")
 ---@field distance number? World distance to the nearest unfinished objective, or to the finisher of a complete quest.
 ---Nil when no location is known. Only set for sorts with `usesPlayerPosition`.
 ---@field isOnPlayerContinent boolean? Only set for sorts with `usesPlayerPosition`.
----@field isShown boolean? Whether the tracker draws the quest. Only set for zone sorts with `usesShownState`.
+---@field isShown boolean Whether the tracker draws the quest: it is tracked, and not a complete quest the options hide.
+---Only shown quests reach the sorts.
 ---@field tier QuestTier? How near the quest's remaining work is. Only set for zone sorts with `usesRelevance`.
 ---@field isCollapsed boolean? Whether the quest shows only its title. Only set for zone sorts with `usesRelevance`.
+---@field isBehindBar boolean? Listed behind the bar of its group. Only set for zone sorts with `usesRelevance`.
 
 ---The sorts chosen in the tracker options.
 ---@return QuestSortDefinition? questSort Nil when this version does not know the saved quest sort.
@@ -29,12 +31,12 @@ function Sorter.GetSorts()
         ZoneSort.Get(profile.trackerZoneSort, profile.trackerZoneSortReversed)
 end
 
----@param questDetails table<QuestId, QuestSortDetails>
+---@param questDetails table<QuestId, QuestSortDetails> The quests the tracker shows.
 ---@param questSort QuestSortDefinition? Nil leaves the quests of each group in no particular order.
 ---@param zoneSort ZoneSortDefinition? Nil leaves the groups in no particular order.
----@return QuestGroup[] groups In tracker order, each with its quests in tracker order.
+---@return QuestGroup[] groups In tracker order, each with its quests in tracker order before and behind its bar.
 function Sorter.Sort(questDetails, questSort, zoneSort)
-    -- Collect the quests of each group
+    -- Collect the quests of each group, on their side of the bar
     ---@type QuestGroup[]
     local groups = {}
     ---@type table<string, QuestGroup>
@@ -42,11 +44,12 @@ function Sorter.Sort(questDetails, questSort, zoneSort)
     for questId, details in pairs(questDetails) do
         local group = groupsByName[details.zoneName]
         if not group then
-            group = {name = details.zoneName, questIds = {}}
+            group = {name = details.zoneName, questIds = {}, questIdsBehindBar = {}}
             groupsByName[details.zoneName] = group
             groups[#groups + 1] = group
         end
-        group.questIds[#group.questIds + 1] = questId
+        local questIds = details.isBehindBar and group.questIdsBehindBar or group.questIds
+        questIds[#questIds + 1] = questId
     end
 
     if zoneSort then
@@ -67,6 +70,7 @@ function Sorter.Sort(questDetails, questSort, zoneSort)
         end
         for _, group in ipairs(groups) do
             table.sort(group.questIds, _CompareQuestIds)
+            table.sort(group.questIdsBehindBar, _CompareQuestIds)
         end
     end
 
