@@ -240,15 +240,6 @@ local function _DrawQuest(quest, zoneName)
     return true
 end
 
----@param count number Quests behind the bar.
----@return string
-local function _GetBarText(count)
-    if count == 1 then
-        return l10n("1 quest elsewhere")
-    end
-    return l10n("%s quests elsewhere", count)
-end
-
 ---Draws the header of a group and, unless it is collapsed, its quests. Quests behind the bar follow a line that
 ---counts them, and are drawn only while the player has the bar open.
 ---@param group QuestGroup
@@ -271,10 +262,15 @@ local function _DrawGroup(group, questDetails)
     if #group.questIdsBehindBar == 0 then
         return true
     end
-    if not LineBuilder.AddBar({key = group.name, text = _GetBarText(#group.questIdsBehindBar)}) then
+    local isBarOpen = TrackerCollapse.IsBarOpen(group.name)
+    local questColors = {}
+    for i, questId in ipairs(group.questIdsBehindBar) do
+        questColors[i] = TrackerData.GetQuestColor(questDetails[questId].quest)
+    end
+    if not LineBuilder.AddBar({key = group.name, questColors = questColors, isOpen = isBarOpen}) then
         return false
     end
-    if TrackerCollapse.IsBarOpen(group.name) then
+    if isBarOpen then
         for _, questId in ipairs(group.questIdsBehindBar) do
             if not _DrawQuest(questDetails[questId].quest, group.name) then
                 return false
